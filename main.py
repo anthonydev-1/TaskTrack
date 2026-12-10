@@ -6,10 +6,21 @@ FILE_NAME = "tasks.json"
 
 
 def load_tasks():
-    if os.path.exists(FILE_NAME):
+    if not os.path.exists(FILE_NAME):
+        return []
+
+    try:
         with open(FILE_NAME, "r") as file:
             return json.load(file)
-    return []
+
+    except json.JSONDecodeError:
+        print("Warning: Your tasks.json file is corrupted.")
+        print("Please restore a valid backup before continuing.")
+        return []
+
+    except OSError as error:
+        print(f"Error reading tasks: {error}")
+        return []
 
 
 def save_tasks(tasks):
