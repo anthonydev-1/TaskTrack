@@ -1,27 +1,125 @@
 
+import json
+import os
+
+FILE_NAME = "tasks.json"
+
+
+def load_tasks():
+    if os.path.exists(FILE_NAME):
+        with open(FILE_NAME, "r") as file:
+            return json.load(file)
+    return []
+
+
+def save_tasks(tasks):
+    with open(FILE_NAME, "w") as file:
+        json.dump(tasks, file, indent=4)
+
+
+def view_tasks(tasks):
+    if not tasks:
+        print("\nYou have no tasks yet.")
+        return
+
+    print("\n===== YOUR TASKS =====")
+
+    for index, task in enumerate(tasks, start=1):
+        status = "Done" if task["completed"] else "Pending"
+        print(f"{index}. {task['name']} [{status}]")
+
+
+def add_task(tasks):
+    name = input("\nEnter task name: ").strip()
+
+    if not name:
+        print("Task name cannot be empty.")
+        return
+
+    tasks.append({
+        "name": name,
+        "completed": False
+    })
+
+    save_tasks(tasks)
+    print("Task added successfully!")
+
+
+def complete_task(tasks):
+    view_tasks(tasks)
+
+    if not tasks:
+        return
+
+    try:
+        number = int(input("\nTask number to complete: "))
+
+        if 1 <= number <= len(tasks):
+            tasks[number - 1]["completed"] = True
+            save_tasks(tasks)
+            print("Task completed!")
+        else:
+            print("Invalid task number.")
+
+    except ValueError:
+        print("Please enter a valid number.")
+
+
+def delete_task(tasks):
+    view_tasks(tasks)
+
+    if not tasks:
+        return
+
+    try:
+        number = int(input("\nTask number to delete: "))
+
+        if 1 <= number <= len(tasks):
+            removed = tasks.pop(number - 1)
+            save_tasks(tasks)
+            print(f"Deleted: {removed['name']}")
+        else:
+            print("Invalid task number.")
+
+    except ValueError:
+        print("Please enter a valid number.")
+
+
 def main():
-    print("========================")
-    print("       TASKTRACK")
-    print("========================")
-    print("1. View Tasks")
-    print("2. Add Task")
-    print("3. Exit")
+    tasks = load_tasks()
 
-    choice = input("\nChoose an option: ")
+    while True:
+        print("\n========================")
+        print("       TASKTRACK")
+        print("========================")
+        print("1. View Tasks")
+        print("2. Add Task")
+        print("3. Complete Task")
+        print("4. Delete Task")
+        print("5. Exit")
 
-    if choice == "1":
-        print("Your tasks will appear here.")
+        choice = input("\nChoose an option: ")
 
-    elif choice == "2":
-        task = input("Enter your task: ")
-        print(f"Task added: {task}")
+        if choice == "1":
+            view_tasks(tasks)
 
-    elif choice == "3":
-        print("Goodbye!")
+        elif choice == "2":
+            add_task(tasks)
 
-    else:
-        print("Invalid option!")
+        elif choice == "3":
+            complete_task(tasks)
+
+        elif choice == "4":
+            delete_task(tasks)
+
+        elif choice == "5":
+            print("Thanks for using TaskTrack!")
+            break
+
+        else:
+            print("Invalid option. Try again.")
 
 
 if __name__ == "__main__":
     main()
+c
